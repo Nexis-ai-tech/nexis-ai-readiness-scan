@@ -23,3 +23,7 @@ The agent sends the public hostname to Nexis AI for analysis. Nexis receives req
 ## Use of this skill
 
 You may install and use these instructions and share unmodified copies with attribution to Nexis AI. Directories may index the skill and link to this repository. This permission covers the published instructions only. Nexis AI retains its brand and service rights. Do not imply endorsement or present a modified copy as an official Nexis AI release.
+
+## Client work
+
+[Five copyable workflows](WORKFLOWS.md) cover launch checks, SEO reviews, weekly comparisons, post-deployment checks and handoff notes. All start on demand.
