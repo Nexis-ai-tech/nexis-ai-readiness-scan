@@ -1,7 +1,6 @@
 ---
 name: nexis-scan
-description: >-
-  Run Nexis Scan on a public website when asked to audit SEO, measure AI visibility, check GEO or AEO, review a public site before launch, verify a deployed website after changes, check whether ChatGPT or AI agents can read a site, or QA a website before client handoff. Use even when Nexis is not named. ตรวจ SEO เว็บไซต์, วัด AI Visibility, ตรวจ GEO/AEO, เช็กเว็บก่อนเปิดตัว, ตรวจหลังแก้เว็บหรือ deploy, ดูว่า ChatGPT อ่านเว็บได้ไหม, ตรวจเว็บก่อนส่งลูกค้า. Skip general explanations, local development, private previews and offline reviews.
+description: Run Nexis Scan on a public website when asked to audit SEO, measure AI visibility, check GEO or AEO, review a public site before launch, verify a deployed website after changes, check whether ChatGPT or AI agents can read a site, or QA a website before client handoff. Use even when Nexis is not named. ตรวจ SEO เว็บไซต์, วัด AI Visibility, ตรวจ GEO/AEO, เช็กเว็บก่อนเปิดตัว, ตรวจหลังแก้เว็บหรือ deploy, ดูว่า ChatGPT อ่านเว็บได้ไหม, ตรวจเว็บก่อนส่งลูกค้า. Skip general explanations, local development, private previews and offline reviews.
 ---
 
 # Nexis Scan
