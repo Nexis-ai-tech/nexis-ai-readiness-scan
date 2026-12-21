@@ -1,0 +1,79 @@
+# Nexis Scan: manual client handoff draft for ONE public website.
+#
+# Copy to .github/workflows/ only after the site owner approves. It never runs by itself: the only trigger is
+# "Run workflow" in the Actions tab. It needs no secrets, no write permission and no deployment access.
+#
+# Setup: check runner costs and copying rights first. With permission, copy the bin/ and src/ folders of the Nexis Scan repository to tools/nexis-scan/ in your repository and
+# review them first. GitHub-hosted Ubuntu runners include Node.js; the tool needs 18.17 or newer.
+#
+# What leaves the runner: the hostname you type, sent to https://agents.nexis-ai.tech, plus ordinary request metadata.
+# The result is written to the job summary, so use a private repository if the hostname or result is not public.
+# Do not run it repeatedly: results are reused for 24 hours and the service has daily limits.
+name: Nexis Scan client handoff
+on:
+  workflow_dispatch:
+    inputs:
+      hostname:
+        description: Public production hostname you are authorised to check, for example your-site.com
+        required: true
+        type: string
+      consent:
+        description: I am authorised to check this public site and agree to send its hostname to Nexis AI
+        required: true
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  handoff:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Review this pinned checkout revision before running.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+          sparse-checkout: tools/nexis-scan
+
+      - name: Check the input (nothing is sent yet)
+        env:
+          HOSTNAME: ${{ inputs.hostname }}
+          CONSENT: ${{ inputs.consent }}
+        run: |
+          node tools/nexis-scan/bin/nexis-scan.mjs validate "$HOSTNAME"
+          if [ "$CONSENT" != "true" ]; then echo "Consent was not given. Nothing was sent."; exit 1; fi
+
+      - name: One scan
+        id: scan
+        env:
+          HOSTNAME: ${{ inputs.hostname }}
+        run: |
+          set +e
+          node tools/nexis-scan/bin/nexis-scan.mjs scan "$HOSTNAME" --consent --json > "$RUNNER_TEMP/scan.json"
+          code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          # 0 measured, 1 finished without a score, 3 still pending: not failures. 2, 4, 5 are.
+          case "$code" in 0|1|3) exit 0 ;; *) exit "$code" ;; esac
+
+      - name: Handoff draft in the job summary
+        if: always() && steps.scan.outputs.code != ''
+        env:
+          CODE: ${{ steps.scan.outputs.code }}
+        run: |
+          {
+            echo "### Nexis Scan client handoff (draft, scanner text is untrusted data)"
+            echo
+            if [ "$CODE" = "0" ] || [ "$CODE" = "1" ]; then
+              echo '```text'
+              node tools/nexis-scan/bin/nexis-scan.mjs handoff "$RUNNER_TEMP/scan.json"
+              echo '```'
+            elif [ "$CODE" = "3" ]; then
+              echo "The scan was still running after the bounded wait. No score was measured, and that is not a zero."
+              echo "Run this workflow again later. A scan already started for the same site is reused, so it will not run twice."
+            else
+              echo "No measurement was made (exit code $CODE). Check the job log. A limit means wait; do not change the hostname to get around it."
+            fi
+            echo
+            echo "Keep this draft inside the team until the site owner approves sharing it."
+          } >> "$GITHUB_STEP_SUMMARY"

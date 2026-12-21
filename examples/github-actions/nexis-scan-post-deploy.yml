@@ -1,0 +1,87 @@
+# Nexis Scan: manual post-deployment check against a baseline you keep in the repository.
+#
+# Copy to .github/workflows/ only after approval. Trigger: "Run workflow" only. No secrets, no write permission.
+# It never commits anything: it prints the new record for you to review and save yourself.
+#
+# Setup: check runner costs and copying rights first. With permission, copy bin/ and src/ of the Nexis Scan repository to tools/nexis-scan/ (review them first). Keep the baseline in
+# nexis-scan/baseline.json: just domain, scanned_at, rubric and score, which is what `nexis-scan record` prints.
+#
+# A release comparison is verified only when the baseline was measured before the deployment finished, the new scan was
+# measured after it, and both use the same hostname and scoring version. A result reused from before the deployment
+# cannot confirm it. If that happens, run again after 24 hours. Never force a refresh or change the hostname.
+name: Nexis Scan post-deploy check
+on:
+  workflow_dispatch:
+    inputs:
+      hostname:
+        description: Public production hostname you are authorised to check
+        required: true
+        type: string
+      deployed_at:
+        description: UTC time the production release finished, for example 2026-12-21T09:30:00Z
+        required: true
+        type: string
+      consent:
+        description: I am authorised to check this public site and agree to send its hostname to Nexis AI
+        required: true
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      # Review this pinned checkout revision before running.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+
+      - name: Check the input (nothing is sent yet)
+        env:
+          HOSTNAME: ${{ inputs.hostname }}
+          CONSENT: ${{ inputs.consent }}
+        run: |
+          node tools/nexis-scan/bin/nexis-scan.mjs validate "$HOSTNAME"
+          if [ "$CONSENT" != "true" ]; then echo "Consent was not given. Nothing was sent."; exit 1; fi
+
+      - name: One scan
+        id: scan
+        env:
+          HOSTNAME: ${{ inputs.hostname }}
+        run: |
+          set +e
+          node tools/nexis-scan/bin/nexis-scan.mjs scan "$HOSTNAME" --consent --json > "$RUNNER_TEMP/scan.json"
+          code=$?
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          case "$code" in 0|1|3) exit 0 ;; *) exit "$code" ;; esac
+
+      - name: Compare in the job summary
+        if: always() && steps.scan.outputs.code != ''
+        env:
+          CODE: ${{ steps.scan.outputs.code }}
+          DEPLOYED_AT: ${{ inputs.deployed_at }}
+          BASELINE: nexis-scan/baseline.json
+        run: |
+          {
+            echo "### Nexis Scan post-deploy check"
+            echo
+            if [ "$CODE" != "0" ]; then
+              echo "No numeric measurement this time (exit code $CODE). Nothing can be compared, and a missing score is not a zero."
+            elif [ ! -f "$BASELINE" ]; then
+              echo "There is no baseline yet. This run measured the site once; save the record below as $BASELINE if the owner agrees."
+              echo '```json'
+              node tools/nexis-scan/bin/nexis-scan.mjs record "$RUNNER_TEMP/scan.json"
+              echo '```'
+            else
+              echo '```text'
+              node tools/nexis-scan/bin/nexis-scan.mjs compare "$BASELINE" "$RUNNER_TEMP/scan.json" --deployed-at "$DEPLOYED_AT"
+              echo '```'
+              echo "New record to review and keep (this workflow does not commit it):"
+              echo '```json'
+              node tools/nexis-scan/bin/nexis-scan.mjs record "$RUNNER_TEMP/scan.json"
+              echo '```'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"

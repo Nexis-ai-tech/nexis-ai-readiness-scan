@@ -1,0 +1,369 @@
+{
+  "name": "Nexis | Manual post-deployment check",
+  "nodes": [
+    {
+      "id": "5c0a7d1e-9a52-4b1c-8e63-7d2f4a1b0001",
+      "name": "Run manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "parameters": {},
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "5c0a7d1e-9a52-4b1c-8e63-7d2f4a1b0002",
+      "name": "Set release details",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7b3d1a40-5e6f-4a2b-9c18-0d4e6f8a1b00",
+              "name": "domain",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "id": "7b3d1a40-5e6f-4a2b-9c18-0d4e6f8a1b01",
+              "name": "deployed_at",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "id": "7b3d1a40-5e6f-4a2b-9c18-0d4e6f8a1b02",
+              "name": "baseline_domain",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "id": "7b3d1a40-5e6f-4a2b-9c18-0d4e6f8a1b03",
+              "name": "baseline_scanned_at",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "id": "7b3d1a40-5e6f-4a2b-9c18-0d4e6f8a1b04",
+              "name": "baseline_rubric",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "id": "7b3d1a40-5e6f-4a2b-9c18-0d4e6f8a1b05",
+              "name": "baseline_score",
+              "type": "string",
+              "value": ""
+            }
+          ]
+        },
+        "options": {}
+      },
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "id": "5c0a7d1e-9a52-4b1c-8e63-7d2f4a1b0003",
+      "name": "Check the details",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "0f1e2d3c-4b5a-4968-8776-655443322110",
+              "leftValue": "={{ (() => { const d = $json.domain, t = $json.deployed_at, b = $json.baseline_scanned_at; const iso = /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?(Z|[+-]\\d{2}:\\d{2})$/; return typeof d === 'string' && d.length <= 253 && !/(^|\\.)(example\\.(com|net|org)|corp|onion|arpa)$/i.test(d) && /^(?!.*\\.(local|localhost|internal|test|invalid|lan|home|private|example)$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$/i.test(d) && iso.test(t) && Number.isFinite(Date.parse(t)) && iso.test(b) && Number.isFinite(Date.parse(b)) && /^\\d+$/.test($json.baseline_rubric) && /^\\d{1,3}$/.test($json.baseline_score) && String($json.baseline_domain).toLowerCase().replace(/^www\\./, '') === d.toLowerCase().replace(/^www\\./, ''); })() }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "id": "5c0a7d1e-9a52-4b1c-8e63-7d2f4a1b0004",
+      "name": "Enter a public domain",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "parameters": {
+        "errorMessage": "Fill every field in Set release details: one public production hostname, the UTC time the release finished, and the baseline hostname, UTC scan time, scoring version and score from your own records. Do not enter a URL or a private site."
+      },
+      "position": [
+        650,
+        230
+      ]
+    },
+    {
+      "id": "5c0a7d1e-9a52-4b1c-8e63-7d2f4a1b0005",
+      "name": "Start one scan",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "options": {
+          "timeout": 30000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "NexisN8n/1.0"
+            }
+          ]
+        },
+        "method": "POST",
+        "url": "https://agents.nexis-ai.tech/v1/scan",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({domain: $json.domain}) }}"
+      },
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "id": "5c0a7d1e-9a52-4b1c-8e63-7d2f4a1b0006",
+      "name": "Needs polling",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "18474141-a042-4ec5-a353-f53a78bf3811",
+              "leftValue": "={{ ['queued','running'].includes($json.status) && /^[0-9a-f-]{36}$/i.test($json.id) && $runIndex < 12 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "id": "5c0a7d1e-9a52-4b1c-8e63-7d2f4a1b0007",
+      "name": "Wait five seconds",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "parameters": {
+        "resume": "timeInterval",
+        "amount": 5,
+        "unit": "seconds"
+      },
+      "position": [
+        1100,
+        -170
+      ]
+    },
+    {
+      "id": "5c0a7d1e-9a52-4b1c-8e63-7d2f4a1b0008",
+      "name": "Check existing scan",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "options": {
+          "timeout": 30000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "NexisN8n/1.0"
+            }
+          ]
+        },
+        "url": "=https://agents.nexis-ai.tech/v1/scan/{{$json.id}}"
+      },
+      "position": [
+        1320,
+        -170
+      ]
+    },
+    {
+      "id": "5c0a7d1e-9a52-4b1c-8e63-7d2f4a1b0009",
+      "name": "Compare with baseline",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "// Offline comparison. The scan reply is data: only its numbers, dates and hostname are read; no scanner text is passed on.\nconst set = $('Set release details').first().json;\nconst reply = $input.first().json;\nconst key = (h) => String(h || '').toLowerCase().replace(/^www\\./, '');\nconst when = (v) => (typeof v === 'string' && /^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}/.test(v) && Number.isFinite(Date.parse(v)) ? Date.parse(v) : null);\nconst done = reply && reply.ok === true && reply.status === 'done' && reply.result && typeof reply.result === 'object';\nif (!done) {\n  const pending = ['queued', 'running'].includes(reply && reply.status) && /^[0-9a-f-]{36}$/i.test(String(reply.id));\n  return [{ json: { comparison: 'unverified', reasons: [pending ? 'Still pending after 12 checks. No measurement yet; resume the existing id, do not start another scan.' : 'No measurement was made. A missing score is not a zero.'], pending_id: pending ? reply.id : undefined } }];\n}\nconst r = reply.result;\nconst after = {\n  domain: key(r.domain), score: Number.isInteger(r.score) && r.score >= 0 && r.score <= 100 ? r.score : null,\n  rubric: Number.isSafeInteger(reply.rubric) ? reply.rubric : (Number.isSafeInteger(r.rubric) ? r.rubric : null),\n  scanned_at: typeof r.scanned_at === 'string' ? r.scanned_at : '', cached: reply.cached === true ? true : null,\n};\nconst before = { domain: key(set.baseline_domain), score: Number(set.baseline_score), rubric: Number(set.baseline_rubric), scanned_at: set.baseline_scanned_at };\nconst deployed = when(set.deployed_at), t0 = when(before.scanned_at), t1 = when(after.scanned_at);\nconst reasons = [];\nif (before.domain !== after.domain) reasons.push('The two results are for different hostnames.');\nif (after.score === null) reasons.push('The new result has no score. A missing score is not a zero.');\nif (after.rubric === null || after.rubric !== before.rubric) reasons.push('The scoring versions differ or are unknown.');\nif (t0 === null || t1 === null || deployed === null) reasons.push('A scan time or the deployment time is missing.');\nelse {\n  if (t0 >= deployed) reasons.push('The baseline was not measured before the deployment.');\n  if (t1 <= deployed) reasons.push('The new result was measured before the deployment finished. A reused result cannot confirm a release. Wait for the 24-hour reuse window; do not force a refresh or change the hostname.');\n  if (t1 <= t0) reasons.push('The new measurement is not later than the baseline.');\n  if (t1 > Date.now() + 300000) reasons.push('The new scan time is in the future.');\n}\nconst ok = reasons.length === 0;\nreturn [{ json: { comparison: ok ? 'verified' : 'unverified', delta: ok ? after.score - before.score : null, reasons, domain: after.domain, scanned_at: after.scanned_at, score: after.score, rubric: after.rubric, cached: after.cached, record_to_keep: { domain: after.domain, scanned_at: after.scanned_at, rubric: after.rubric, score: after.score } } }];"
+      },
+      "position": [
+        1110,
+        150
+      ]
+    },
+    {
+      "id": "5c0a7d1e-9a52-4b1c-8e63-7d2f4a1b0010",
+      "name": "Read before use",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Manual post-deployment check\nStart manually, once, after the release is live. Fill Set release details from your own records (the earlier scan's hostname, UTC time, scoring version and score). The scan is free; only the hostname is sent. The last node reports verified or unverified with reasons and no scanner text. A result reused from before the deployment cannot confirm it: wait 24 hours rather than forcing a refresh. No email, no schedule, no credentials.",
+        "width": 540,
+        "height": 380
+      },
+      "position": [
+        0,
+        -410
+      ]
+    }
+  ],
+  "connections": {
+    "Run manually": {
+      "main": [
+        [
+          {
+            "node": "Set release details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set release details": {
+      "main": [
+        [
+          {
+            "node": "Check the details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check the details": {
+      "main": [
+        [
+          {
+            "node": "Start one scan",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Enter a public domain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start one scan": {
+      "main": [
+        [
+          {
+            "node": "Needs polling",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Needs polling": {
+      "main": [
+        [
+          {
+            "node": "Wait five seconds",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Compare with baseline",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait five seconds": {
+      "main": [
+        [
+          {
+            "node": "Check existing scan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check existing scan": {
+      "main": [
+        [
+          {
+            "node": "Needs polling",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false
+  }
+}
