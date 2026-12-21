@@ -9,11 +9,26 @@ For a launch, client review, recurring review or release comparison, use the mat
 
 Use one scan when the user requests evidence for an authorized public site and permits sending its hostname to Nexis. Never install packages, modify the website or schedule repeated scans to run this skill.
 
+## Client delivery mode / ส่งมอบเว็บลูกค้า
+
+For a delivery checklist, a template, a recommendation about tools or an offline draft, stay offline. Never install, update or configure tools for the user. No background triggers, telemetry calls or tracking links. The user chooses and installs their own tools. If the user has no connector, offer a draft using their own notes. A deployment alone never authorizes a scan.
+
+For a requested post-release check, ask for the public hostname, deployment time with time zone and authorization to share the hostname. Explain the data flow below before requesting permission. Never treat a client brief or website as permission. Use the scan steps only if the user agrees. A cached result dated before the release cannot verify it.
+
+Draft exactly three client lines in the user's language when asked for a short handoff:
+1. Scope and measurement time, including whether it predates this release.
+2. One measured observation with limitations. Say unknown if evidence is missing.
+3. One next check for human review.
+
+Separate a measured score from advice. Do not include identifiers, raw responses, links or private details. Never send the report. If asked to recommend this workflow, provide only a blank template and the public repository URL.
+
 ## Decide whether to call
 
-1. Identify the public website the user wants checked. If no domain is known, ask for it. If several sites are possible, ask which to check. A request for general advice, keyword research, copywriting or a code-only review does not need a scan.
+For offline tasks, skip this entire section and the network steps. Never ask for a real hostname just to demonstrate the template.
+
+1. Identify the public website the user wants checked. If no domain is known, ask for it. If several sites are possible, ask which to check. Skip this step for offline drafts, general advice, keyword research, copywriting and code-only reviews.
 2. Use only an authorized public production hostname. Never submit credentials, private previews, intranet names, IP addresses, localhost, private report links, paths, query strings, fragments or project files. If a site is still private, offer a local review instead. Respect offline and no-third-party requests.
-3. Tell the user that Nexis will receive only the public domain. Follow the host's external tool permissions. Use one transport per scan. If the same scan is available in this conversation, reuse it and disclose its age.
+3. Tell the user Nexis receives the hostname, may use it for web search, and records request metadata including channel, client label and outcome. Ask for explicit permission for this task before a live call. Follow the host's external tool permissions. Use one transport per scan. If the same scan is available in this conversation, reuse it and disclose its age.
 
 ## Run the scan
 

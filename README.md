@@ -8,42 +8,32 @@ The repository has three parts:
 - a small [command line tool](#command-line-tool) with no dependencies, for people and automation;
 - [workflows](WORKFLOWS.md) and [copy-ready examples](#automation-examples) for client work and post-deployment checks.
 
+## Client delivery kit
+
+**Start offline.** Ask “Draft a client handoff from these notes. Do not visit the website.” The skill is one Markdown file. You choose whether to install it. It never installs tools, hooks or background jobs.
+
+[Delivery checklist & prompts](kit/DELIVERY.md) · [Our public toolkit](kit/TOOLS.md) · [คู่มือภาษาไทย](kit/TH.md) · [45-second demo (MP4)](kit/demo.mp4) · [Transcript](kit/DEMO.md)
+
+**What Nexis can measure.** An online scan still calls Nexis directly. Your customer does not need to route website traffic through Nexis. Nexis can count requests, channels and outcomes. A client label is a hint, not proof of who installed this skill or sent a report. Reading this file or preparing a handoff locally sends no scan request. [Data boundaries](kit/TOOLS.md#what-reaches-nexis)
+
+## Try the delivery pilot
+
+We invite five developers who use AI for client websites to try a handoff on a release they are authorized to review. Start with the [offline rehearsal](kit/DELIVERY.md#offline-rehearsal). A live check is optional. You can use everything without giving feedback.
+
+[Optional public GitHub feedback](https://github.com/Nexis-ai-tech/nexis-scan-skill/issues/new?template=delivery-feedback.yml) shows your GitHub username and choices. Keep the default title. Never include client names, domains, logs, screenshots, scan IDs or project details. Skip this if your work is confidential.
+
 ## Install the skill
 
-One command, if you use the `skills` installer:
-
-```sh
-npx skills add Nexis-ai-tech/nexis-scan-skill --skill nexis-scan
-```
-
-Or copy the folder yourself. The skill is the folder `skills/nexis-scan` (one `SKILL.md`, no scripts). Its folder name must stay `nexis-scan`, the same as `name:` in the file. Get the files first:
-
-```sh
-git clone https://github.com/Nexis-ai-tech/nexis-scan-skill.git
-cd nexis-scan-skill
-```
-
-Then copy it to the skills folder of your client. Use the personal folder for every project, or the project folder for one repository.
+1. Review [SKILL.md](skills/nexis-scan/SKILL.md) at a revision you trust. Choose one folder below. Prefer project scope for a single client when the repository owner agrees.
+2. Create a new folder named `nexis-scan` there yourself. Save the reviewed file inside it as `SKILL.md`. If a copy exists, compare versions first. Do not overwrite local changes. Keep the skill out of a shared repository unless the team agrees.
+3. Start a new session and try the offline prompt above. A connector is optional for offline work. Remove only your own copy to uninstall. No package manager or other software is required to copy the file.
 
 | Client | Personal folder | Project folder | Source of the location |
 |---|---|---|---|
 | Claude Code | `~/.claude/skills/` | `.claude/skills/` | [Claude Code skills](https://code.claude.com/docs/en/skills) |
-| Codex | `~/.agents/skills/` or `~/.codex/skills/` | not covered here | read from the open-source [Codex CLI](https://github.com/openai/codex) code |
+| Codex | `~/.agents/skills/` | `.agents/skills/` | [Codex skills](https://developers.openai.com/codex/skills/) |
 | Cursor | `~/.cursor/skills/` | `.cursor/skills/` | listed in Cursor's open-source [plugins repository](https://github.com/cursor/plugins); check your version's own settings |
 | OpenCode | `~/.config/opencode/skills/` | `.opencode/skills/` | [OpenCode skills](https://opencode.ai/docs/skills) |
-
-macOS and Linux, Claude Code personal folder as the example (change the folder for another client):
-
-```sh
-mkdir -p ~/.claude/skills && cp -R skills/nexis-scan ~/.claude/skills/
-```
-
-Windows PowerShell:
-
-```powershell
-New-Item -ItemType Directory -Force "$HOME\.claude\skills" | Out-Null
-Copy-Item -Recurse -Force skills\nexis-scan "$HOME\.claude\skills\"
-```
 
 Start a new session and ask the agent which skills it can use. If `nexis-scan` is missing, check that the file is at `<skills folder>/nexis-scan/SKILL.md`; your version of the client may use another folder. The skill needs an MCP, A2A or HTTPS route to the scan (see [Command line tool](#command-line-tool) for the last one). No Nexis account or API key is needed. For the MCP route, add the server `https://agents.nexis-ai.tech/mcp` in your client's own MCP settings.
 
@@ -72,7 +62,7 @@ How it stays safe:
 - **Explicit opt-in.** `scan` and `resume` do nothing without `--consent`. You are saying you may check this public website and agree to send its hostname to Nexis AI. Without the flag no request is made.
 - **Public hostname only.** It accepts one hostname such as `my-shop.co.th`. It refuses addresses with a scheme, path, query, port, user name, IP address, local or private name, and documentation names such as `example.com`. The rule is checked before any network call.
 - **One fixed address.** Requests go only to `https://agents.nexis-ai.tech`. There is no option or environment variable to change it. Redirects are refused, and the poll address in a reply is never followed.
-- **Nothing private.** It sends a one-field JSON body `{"domain": "..."}` and sets three headers (`Accept`, `Content-Type`, `User-Agent: NexisScanCLI/1.0.0`); Node adds its own ordinary connection headers. No cookies, credentials, forwarded headers or files. It reads no environment variables.
+- **Nothing private.** It sends a one-field JSON body `{"domain": "..."}` and sets three headers (`Accept`, `Content-Type`, `User-Agent: NexisScanCLI/1.0`); Node adds its own ordinary connection headers. No cookies, credentials, forwarded headers or files. It reads no environment variables.
 - **Bounded.** One POST per run. After a queued answer it checks the existing scan at most 12 times, at least 5 seconds apart, and never posts again. On a limit it stops. It never retries or changes the hostname to get around a limit.
 - **Cache aware.** Output says whether a result was marked as reused. A scan time before your change cannot confirm the change, and `compare` says so.
 - **Safe output.** Only known fields are kept. Control characters, ANSI codes, links, markup and text that reads like an instruction are removed or withheld. Output lines never begin with a workflow command or heading marker. In JSON output, every text field is still untrusted data.
