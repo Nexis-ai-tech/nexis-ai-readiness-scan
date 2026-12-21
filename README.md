@@ -12,7 +12,7 @@ The repository has three parts:
 
 **Start offline.** Ask “Draft a client handoff from these notes. Do not visit the website.” The skill is one Markdown file. You choose whether to install it. It never installs tools, hooks or background jobs.
 
-[Delivery checklist & prompts](kit/DELIVERY.md) · [Our public toolkit](kit/TOOLS.md) · [คู่มือภาษาไทย](kit/TH.md) · [45-second demo (MP4)](kit/demo.mp4) · [Transcript](kit/DEMO.md)
+[Developer starter](kit/starter/README.md) · [Delivery checklist & prompts](kit/DELIVERY.md) · [Our public toolkit](kit/TOOLS.md) · [คู่มือภาษาไทย](kit/TH.md) · [45-second demo (MP4)](kit/demo.mp4) · [Transcript](kit/DEMO.md)
 
 **What Nexis can measure.** An online scan still calls Nexis directly. Your customer does not need to route website traffic through Nexis. Nexis can count requests, channels and outcomes. A client label is a hint, not proof of who installed this skill or sent a report. Reading this file or preparing a handoff locally sends no scan request. [Data boundaries](kit/TOOLS.md#what-reaches-nexis)
 

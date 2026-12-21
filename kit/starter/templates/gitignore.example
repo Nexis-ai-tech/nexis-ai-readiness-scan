@@ -1,0 +1,4 @@
+# Example only. Copy to .gitignore yourself if you want it.
+# Keeps filled client reports and saved records out of Git.
+reports/
+*.scan.json
