@@ -48,4 +48,4 @@ Review the note before sending it.
 
 Share only the blank checklist.
 
-github.com/Nexis-ai-tech/nexis-scan-skill
+github.com/Nexis-ai-tech/nexis-ai-readiness-scan

@@ -1,10 +1,10 @@
-# Nexis Scan
+# Nexis AI Readiness Scan
 
 Check whether a public website is easy for AI assistants to read. This bilingual Agent Skill supports English and Thai requests for SEO, AEO, GEO, launch reviews and client handoffs. It uses the free [Nexis AI scan](https://nexis-ai.tech/free-ai-scan-guide).
 
 The repository has three parts:
 
-- the [skill](skills/nexis-scan), instructions only;
+- the [skill](skills/nexis-ai-readiness-scan), instructions only;
 - a small [command line tool](#command-line-tool) with no dependencies, for people and automation;
 - [workflows](WORKFLOWS.md) and [copy-ready examples](#automation-examples) for client work and post-deployment checks.
 
@@ -20,12 +20,16 @@ The repository has three parts:
 
 We invite five developers who use AI for client websites to try a handoff on a release they are authorized to review. Start with the [offline rehearsal](kit/DELIVERY.md#offline-rehearsal). A live check is optional. You can use everything without giving feedback.
 
-[Optional public GitHub feedback](https://github.com/Nexis-ai-tech/nexis-scan-skill/issues/new?template=delivery-feedback.yml) shows your GitHub username and choices. Keep the default title. Never include client names, domains, logs, screenshots, scan IDs or project details. Skip this if your work is confidential.
+[Optional public GitHub feedback](https://github.com/Nexis-ai-tech/nexis-ai-readiness-scan/issues/new?template=delivery-feedback.yml) shows your GitHub username and choices. Keep the default title. Never include client names, domains, logs, screenshots, scan IDs or project details. Skip this if your work is confidential.
 
 ## Install the skill
 
-1. Review [SKILL.md](skills/nexis-scan/SKILL.md) at a revision you trust. Choose one folder below. Prefer project scope for a single client when the repository owner agrees.
-2. Create a new folder named `nexis-scan` there yourself. Save the reviewed file inside it as `SKILL.md`. If a copy exists, compare versions first. Do not overwrite local changes. Keep the skill out of a shared repository unless the team agrees.
+**Choose one name.** For a new installation use [nexis-ai-readiness-scan](skills/nexis-ai-readiness-scan/SKILL.md). Already using [nexis-scan](skills/nexis-scan/SKILL.md)? Keep it. Both names have the same instructions and work independently. Installing both can cause duplicate suggestions. If your installer requests a skill name, specify only one.
+
+The repository moved from `Nexis-ai-tech/nexis-scan-skill` to `Nexis-ai-tech/nexis-ai-readiness-scan`. Existing Git remotes can follow GitHub's redirect. Existing CLI commands, API endpoints and saved records remain compatible.
+
+1. Review [SKILL.md](skills/nexis-ai-readiness-scan/SKILL.md) at a revision you trust. Choose one folder below. Prefer project scope for a single client when the repository owner agrees.
+2. Create a new folder named `nexis-ai-readiness-scan` there yourself. Save the reviewed file inside it as `SKILL.md`. If a copy exists, compare versions first. Do not overwrite local changes. Keep the skill out of a shared repository unless the team agrees.
 3. Start a new session and try the offline prompt above. A connector is optional for offline work. Remove only your own copy to uninstall. No package manager or other software is required to copy the file.
 
 | Client | Personal folder | Project folder | Source of the location |
@@ -35,7 +39,7 @@ We invite five developers who use AI for client websites to try a handoff on a r
 | Cursor | `~/.cursor/skills/` | `.cursor/skills/` | listed in Cursor's open-source [plugins repository](https://github.com/cursor/plugins); check your version's own settings |
 | OpenCode | `~/.config/opencode/skills/` | `.opencode/skills/` | [OpenCode skills](https://opencode.ai/docs/skills) |
 
-Start a new session and ask the agent which skills it can use. If `nexis-scan` is missing, check that the file is at `<skills folder>/nexis-scan/SKILL.md`; your version of the client may use another folder. The skill needs an MCP, A2A or HTTPS route to the scan (see [Command line tool](#command-line-tool) for the last one). No Nexis account or API key is needed. For the MCP route, add the server `https://agents.nexis-ai.tech/mcp` in your client's own MCP settings.
+Start a new session and ask the agent which skills it can use. If `nexis-ai-readiness-scan` is missing, check that the file is at `<skills folder>/nexis-ai-readiness-scan/SKILL.md`; your version of the client may use another folder. The skill needs an MCP, A2A or HTTPS route to the scan (see [Command line tool](#command-line-tool) for the last one). No Nexis account or API key is needed. For the MCP route, add the server `https://agents.nexis-ai.tech/mcp` in your client's own MCP settings.
 
 ## Try it
 
