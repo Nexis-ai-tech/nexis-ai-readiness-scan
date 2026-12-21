@@ -1,0 +1,12 @@
+{
+  "name": "nexis-scan-cli",
+  "version": "1.0.0",
+  "description": "Dependency-free command line client for the free Nexis AI readiness scan of public websites.",
+  "private": true,
+  "type": "module",
+  "bin": { "nexis-scan": "bin/nexis-scan.mjs" },
+  "engines": { "node": ">=18.17" },
+  "scripts": {
+    "test": "node --test"
+  }
+}
