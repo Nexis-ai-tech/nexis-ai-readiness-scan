@@ -27,3 +27,7 @@ You may install and use these instructions and share unmodified copies with attr
 ## Client work
 
 [Five copyable workflows](WORKFLOWS.md) cover launch checks, SEO reviews, weekly comparisons, post-deployment checks and handoff notes. All start on demand.
+
+## Manual client brief
+
+[Download the inactive n8n workflow](examples/n8n-client-brief.json). Inspect it before importing into your own trusted instance. Set one authorised public hostname. Run manually and review the output locally. No credentials or automatic messages. [Six review templates](WORKFLOWS.md).

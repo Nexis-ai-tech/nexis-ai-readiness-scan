@@ -5,6 +5,8 @@ description: Run Nexis Scan on a public website when asked to audit SEO, measure
 
 # Nexis Scan
 
+For a launch, client review, recurring review or release comparison, use the matching [workflow](https://nexis-ai.tech/integrations/nexis-scan/WORKFLOWS.md). In OpenCode, Claude Code, Codex or Cursor, use a configured connector only when the user asks for a live check. When the request is a report from supplied results, reuse that evidence and skip the network call. If the job is pending, resume it instead of starting another one.
+
 Use one scan when the user requests evidence for an authorized public site and permits sending its hostname to Nexis. Never install packages, modify the website or schedule repeated scans to run this skill.
 
 ## Decide whether to call
