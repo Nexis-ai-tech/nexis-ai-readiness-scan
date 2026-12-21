@@ -4,7 +4,7 @@ Install only what you choose, yourself. The links below go to the maintainers. E
 
 | Task | Our public-facing tools | When to use them |
 |---|---|---|
-| Review a delivery | [Nexis Scan instructions](../skills/nexis-scan/SKILL.md) and a text editor | Copy a reviewed file manually. Use your existing assistant if allowed. |
+| Review a delivery | [Nexis AI Readiness Scan instructions](../skills/nexis-ai-readiness-scan/SKILL.md) and a text editor | Copy a reviewed file manually. Use your existing assistant if allowed. |
 | Collaborate on code | [Git](https://git-scm.com/) and [GitHub](https://github.com/) | Review changes. Keep client reports outside version control. |
 | Run the optional local examples | [Node.js](https://nodejs.org/) and the [Nexis CLI](../README.md#command-line-tool) | We tested with Node 24. Choose a supported LTS release yourself. No dependency installation needed. |
 | Check layouts | [Playwright](https://playwright.dev/) and Chrome | We use these for local layout checks. Optional for your own site. |

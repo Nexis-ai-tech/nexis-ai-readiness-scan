@@ -68,3 +68,16 @@ test('no source or example file embeds a secret-looking value', () => {
     assert.ok(!/(sk-[A-Za-z0-9]{20,}|ghp_[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{10,}|-----BEGIN [A-Z ]*PRIVATE KEY)/.test(t), f);
   }
 });
+
+test('the new name and legacy skill each work as a standalone file', () => {
+  const name = 'nexis-ai-readiness-scan';
+  const folder = 'skills/' + name;
+  const current = read(folder + '/SKILL.md');
+  assert.deepEqual(readdirSync(new URL(folder, root)), ['SKILL.md']);
+  assert.equal(current, skill.replace('name: nexis-scan\n', 'name: ' + name + '\n'));
+  assert.ok(current.includes('# Nexis AI Readiness Scan'));
+  assert.ok(current.includes('Run only one workflow per request'));
+  const doc = read('README.md');
+  for (const id of [name, 'nexis-scan']) assert.ok(doc.includes('skills/' + id + '/SKILL.md'));
+  assert.ok(doc.includes('bin/nexis-scan.mjs'));
+});

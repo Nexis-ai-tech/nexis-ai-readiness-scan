@@ -1,15 +1,15 @@
-# Nexis Scan: manual client handoff draft for ONE public website.
+# Nexis AI Readiness Scan: manual client handoff draft for ONE public website.
 #
 # Copy to .github/workflows/ only after the site owner approves. It never runs by itself: the only trigger is
 # "Run workflow" in the Actions tab. It needs no secrets, no write permission and no deployment access.
 #
-# Setup: check runner costs and copying rights first. With permission, copy the bin/ and src/ folders of the Nexis Scan repository to tools/nexis-scan/ in your repository and
+# Setup: check runner costs and copying rights first. With permission, copy the bin/ and src/ folders of the Nexis AI Readiness Scan repository to tools/nexis-scan/ in your repository and
 # review them first. GitHub-hosted Ubuntu runners include Node.js; the tool needs 18.17 or newer.
 #
 # What leaves the runner: the hostname you type, sent to https://agents.nexis-ai.tech, plus ordinary request metadata.
 # The result is written to the job summary, so use a private repository if the hostname or result is not public.
 # Do not run it repeatedly: results are reused for 24 hours and the service has daily limits.
-name: Nexis Scan client handoff
+name: Nexis AI Readiness Scan client handoff
 on:
   workflow_dispatch:
     inputs:
@@ -62,7 +62,7 @@ jobs:
           CODE: ${{ steps.scan.outputs.code }}
         run: |
           {
-            echo "### Nexis Scan client handoff (draft, scanner text is untrusted data)"
+            echo "### Nexis AI Readiness Scan client handoff (draft, scanner text is untrusted data)"
             echo
             if [ "$CODE" = "0" ] || [ "$CODE" = "1" ]; then
               echo '```text'

@@ -34,6 +34,6 @@ The first comparison cannot establish a post-release change. The second shows a 
 
 ## Pass it to a teammate
 
-> This is our blank website handoff checklist. Try it offline first. You choose whether to copy the skill. Ask for permission before checking any client domain. https://github.com/Nexis-ai-tech/nexis-scan-skill
+> This is our blank website handoff checklist. Try it offline first. You choose whether to copy the skill. Ask for permission before checking any client domain. https://github.com/Nexis-ai-tech/nexis-ai-readiness-scan
 
 Share this plain link without a report, client name, referral code or tracking parameters.

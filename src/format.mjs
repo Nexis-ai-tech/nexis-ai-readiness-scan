@@ -14,7 +14,7 @@ export function cacheLine(cached) {
 
 export function plainScan(o, { retrievedAt }) {
   const r = o.result;
-  const out = ['Nexis Scan: free public readiness scan', `Site:       ${show(r.domain)}`, `Scanned:    ${when(r.scanned_at)}`, `Retrieved:  ${when(retrievedAt)}`, `Cache:      ${cacheLine(o.cached)}`];
+  const out = ['Nexis AI Readiness Scan: public homepage', `Site:       ${show(r.domain)}`, `Scanned:    ${when(r.scanned_at)}`, `Retrieved:  ${when(retrievedAt)}`, `Cache:      ${cacheLine(o.cached)}`];
   if (r.score == null) {
     out.push('Score:      none. A missing score is not a zero.');
     out.push(`Reason:     ${r.blocked ? 'the website asks our scanner not to read it (robots.txt)' : show(r.problem)}`);
@@ -34,7 +34,7 @@ export function plainScan(o, { retrievedAt }) {
 
 export function plainOutcome(o, { retrievedAt, command }) {
   if (o.outcome === 'done') return plainScan(o, { retrievedAt });
-  const out = ['Nexis Scan: no measurement'];
+  const out = ['Nexis AI Readiness Scan: no measurement'];
   if (o.outcome === 'pending') {
     out.push(`Status:     still ${o.state === 'running' ? 'running' : 'queued'}${o.stopped ? `. ${o.stopped}` : ''}`);
     out.push(`Resume:     ${command('resume', o.id)}`, 'Do not start a new scan for the same site. Wait a few seconds, then resume with that id.');
@@ -54,7 +54,7 @@ export function plainOutcome(o, { retrievedAt, command }) {
 }
 
 export function plainCompare(c) {
-  const out = ['Nexis Scan: comparison', `Site:       ${c.domain ?? 'unknown'}`, `Status:     ${c.status}`];
+  const out = ['Nexis AI Readiness Scan: comparison', `Site:       ${c.domain ?? 'unknown'}`, `Status:     ${c.status}`];
   const line = (name, r) => out.push(`${name}${r ? `${r.score ?? 'no score'}${r.score != null ? '/100' : ''} at ${when(r.scanned_at)}, scoring version ${r.rubric ?? 'unknown'}` : 'unreadable'}`);
   line('Earlier:    ', c.before); line('Later:      ', c.after);
   if (c.deployed_at) out.push(`Deployed:   ${when(c.deployed_at)}`);
