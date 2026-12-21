@@ -1,0 +1,50 @@
+name: Optional delivery feedback
+description: Share a few choices about the workflow. No site details, logs or files.
+title: "Delivery workflow feedback"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Public and optional.** Your GitHub username and choices will be visible. You can use all tools without replying.
+        Never include domains, names, screenshots, code, credentials, scan IDs or report links. Keep the default title.
+  - type: dropdown
+    id: route
+    attributes:
+      label: How did you try it?
+      options:
+        - Agent requested a live check with permission
+        - Used an existing result
+        - Offline rehearsal only
+        - Could not start
+    validations:
+      required: true
+  - type: dropdown
+    id: outcome
+    attributes:
+      label: Did you use the summary in a client delivery?
+      options:
+        - "Yes"
+        - Yes after edits
+        - Draft only
+        - "No"
+    validations:
+      required: true
+  - type: dropdown
+    id: again
+    attributes:
+      label: Have you used this with a second release or project?
+      options:
+        - "Yes"
+        - "No"
+        - No second project yet
+  - type: dropdown
+    id: friction
+    attributes:
+      label: What was hardest?
+      options:
+        - Finding or installing the skill
+        - Getting permission
+        - Connecting to a tool
+        - Understanding measurement time
+        - Editing the summary
+        - Nothing
