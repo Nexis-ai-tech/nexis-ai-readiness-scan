@@ -1,0 +1,339 @@
+{
+  "name": "Nexis | Manual client readiness brief",
+  "nodes": [
+    {
+      "id": "cc54c24d-7bd1-4805-9720-09b85eb47900",
+      "name": "Run manually",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "parameters": {},
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "id": "cc54c24d-7bd1-4805-9720-09b85eb47901",
+      "name": "Set public domain",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2103ee52-bfc6-4ad6-a198-b208b17a4232",
+              "name": "domain",
+              "type": "string",
+              "value": ""
+            }
+          ]
+        },
+        "options": {}
+      },
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "id": "cc54c24d-7bd1-4805-9720-09b85eb47902",
+      "name": "Hostname only",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "18474141-a042-4ec5-a353-f53a78bf3811",
+              "leftValue": "={{ typeof $json.domain === 'string' && $json.domain.length <= 253 && !/(^|\\.)(example\\.(com|net|org)|corp|onion|arpa)$/i.test($json.domain) && /^(?!.*\\.(local|localhost|internal|test|invalid|lan|home|private|example)$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$/i.test($json.domain) }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "id": "cc54c24d-7bd1-4805-9720-09b85eb47903",
+      "name": "Enter a public domain",
+      "type": "n8n-nodes-base.stopAndError",
+      "typeVersion": 1,
+      "parameters": {
+        "errorMessage": "Set a public production hostname in Set public domain. Do not enter a URL or a private site."
+      },
+      "position": [
+        650,
+        230
+      ]
+    },
+    {
+      "id": "cc54c24d-7bd1-4805-9720-09b85eb47904",
+      "name": "Start one scan",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "options": {
+          "timeout": 30000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "NexisN8n/1.0"
+            }
+          ]
+        },
+        "method": "POST",
+        "url": "https://agents.nexis-ai.tech/v1/scan",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({domain: $json.domain}) }}"
+      },
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "id": "cc54c24d-7bd1-4805-9720-09b85eb47905",
+      "name": "Needs polling",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "18474141-a042-4ec5-a353-f53a78bf3811",
+              "leftValue": "={{ ['queued','running'].includes($json.status) && /^[0-9a-f-]{36}$/i.test($json.id) && $runIndex < 12 }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "id": "cc54c24d-7bd1-4805-9720-09b85eb47906",
+      "name": "Wait five seconds",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "parameters": {
+        "resume": "timeInterval",
+        "amount": 5,
+        "unit": "seconds"
+      },
+      "position": [
+        1100,
+        -170
+      ]
+    },
+    {
+      "id": "cc54c24d-7bd1-4805-9720-09b85eb47907",
+      "name": "Check existing scan",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "options": {
+          "timeout": 30000,
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "User-Agent",
+              "value": "NexisN8n/1.0"
+            }
+          ]
+        },
+        "url": "=https://agents.nexis-ai.tech/v1/scan/{{$json.id}}"
+      },
+      "position": [
+        1320,
+        -170
+      ]
+    },
+    {
+      "id": "cc54c24d-7bd1-4805-9720-09b85eb47908",
+      "name": "Result or pending status",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "={{ JSON.stringify({status:$json.status, pending_id:['queued','running'].includes($json.status)?$json.id:undefined, retry_after:$json.retry_after, domain:$json.result?.domain, scanned_at:$json.result?.scanned_at, score:$json.result?.score ?? null, cached:$json.cached ?? null, rubric:$json.rubric ?? null, summary:$json.handoff?.tell_owner}) }}",
+        "options": {}
+      },
+      "position": [
+        1110,
+        150
+      ]
+    },
+    {
+      "id": "cc54c24d-7bd1-4805-9720-09b85eb47909",
+      "name": "Read before use",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "parameters": {
+        "content": "## Manual client review\nSet one authorized public hostname. Start manually. The last node returns a brief for local review. Never infer a new measurement from a cached result. If still pending after 12 polls, reuse pending_id with get_scan. Do not share identifiers. No email or scheduled trigger.",
+        "width": 540,
+        "height": 350
+      },
+      "position": [
+        0,
+        -410
+      ]
+    }
+  ],
+  "connections": {
+    "Run manually": {
+      "main": [
+        [
+          {
+            "node": "Set public domain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set public domain": {
+      "main": [
+        [
+          {
+            "node": "Hostname only",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hostname only": {
+      "main": [
+        [
+          {
+            "node": "Start one scan",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Enter a public domain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start one scan": {
+      "main": [
+        [
+          {
+            "node": "Needs polling",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Needs polling": {
+      "main": [
+        [
+          {
+            "node": "Wait five seconds",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Result or pending status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait five seconds": {
+      "main": [
+        [
+          {
+            "node": "Check existing scan",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check existing scan": {
+      "main": [
+        [
+          {
+            "node": "Needs polling",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none",
+    "saveManualExecutions": false
+  }
+}
